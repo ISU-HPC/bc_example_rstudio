@@ -1,142 +1,57 @@
-# Batch Connect app configuration file
-#
-# @note Used to define the submitted cluster, title, description, and
-#   hard-coded/user-defined attributes that make up this Batch Connect app.
-
-<%-
-        begin
-        queues = File.readlines Dir.home + "/.slurm-partitions"
-        accounts = File.readlines Dir.home + "/.slurm-accounts"
-        qos = File.readlines Dir.home + "/.slurm-qos"
-        error = ""
-        end
--%>
-
 ---
+cluster:
+  - ceres
+  - nova
 
-# **MUST** set cluster id here that matches cluster configuration file located
-# under /etc/ood/config/clusters.d/*.yml
-# @example Use the Owens cluster at Ohio Supercomputer Center
-#     cluster: "owens"
-cluster: 
-  - "ceres"
+form:
+  - auto_accounts
+  - auto_queues
+  - version
+  - bc_num_hours
+  - num_cores
+  - memory
+  - slurm_arguments
+  - additional_modules
+  - bc_email_on_started
 
-# Define attribute values that aren't meant to be modified by the user within
-# the Dashboard form
 attributes:
-
-  version: 1.1.1.1
-  
-  slurm_partition:
-    label: Queue
-    help: Select queue from the drop-down
-  <%- if queues.blank? -%>
-    widget: text_field
-  <%- else -%>
+  version:
     widget: select
+    label: "R Version"
     options:
-    <% queues.each do |val| %>
-    <%  p = val.split(",")[0] %>
-      - [ " <%= p %> " ] 
-    <% end %>
-  <% end %>
-
-  slurm_account:
-    label: Account
-    help: Account under which to run the job
-  <%- if accounts.blank? -%>
-    widget: text_field
-  <%- else -%>
-    widget: select
-    options:
-    <%- accounts.each do |a| -%>
-      - [ "<%= a %>", "<%= a.delete(' ') %>" ]
-    <%- end -%>
-  <%- end -%>
-
-  bc_num_slots: "1"
+      - ["4.5.3", "4.5.3", { data-exclusive-option-for-cluster-ceres: true }]
+      - ["4.4.2", "4.4.2", { data-exclusive-option-for-cluster-ceres: true }]
+      - ["4.3.1", "4.3.1", { data-exclusive-option-for-cluster-ceres: true }]
+      - ["4.5.1", "4.5.1", { data-exclusive-option-for-cluster-nova: true }]
+      - ["4.4.1", "4.4.1", { data-exclusive-option-for-cluster-nova: true }]
+      - ["4.2.2", "4.2.2", { data-exclusive-option-for-cluster-nova: true }]
 
   num_cores:
-    widget: "number_field"
-    label: "Number of cores"
+    label: "Number of Cores"
+    help: "Number of CPU cores to request."
+    widget: number_field
     value: 2
-    help: |
-      Number of cores.
-    min: 0
+    min: 1
     max: 36
     step: 1
-    id: 'num_cores'
     required: true
 
-  mem_req:
-    label: "Memory required"
-    help: "Specified as a whole number (no decimals) followed by a unit; e.g., 'M' (megabytes) or 'G' (gigabytes). Example: '16G' to request 16 gigabytes."
+  memory:
+    label: "Memory"
+    help: "Enter a whole number with a memory unit, such as `6G` or `4096M`."
     widget: text_field
-    value: "6000M"
+    value: "6G"
 
-  job_name:
-    label: "Job name"
-    help: "Name of job shown in queue"
-    value: "RStudio"
-    widget: text_field
-
-  slurm_qos:
-    label: "QOS"
-    help: "Job QOS, only required for priority partitions"
-    value: "400thread"
-  <%- if qos.blank? -%>
-    widget: text_field
-  <%- else -%>
-    widget: select
-    options:
-    <%- qos.each do |q| -%>
-      - [ "<%= q %>", "<%= q %>" ]
-    <%- end -%>
-  <%- end -%>
-
-  extra_modules:
-    label: "Additional modules"
-    help: "Provide additional modules to load when RStudio starts in a space-separated list. Example: gcc samtools/1.17. See [Clusters → Module Browser](https://ceres-ondemand.scinet.usda.gov/pun/sys/dashboard/module-browser) for available modules."
+  slurm_arguments:
+    label: "Optional Slurm Arguments"
+    help: "Enter any additional Slurm options for this job."
     widget: text_field
     value: ""
 
-
-
-  version:
-    widget: "select"
-    label: "R Version"
-    options:
-      - ["4.5.3", "4.5.3"]
-      - ["4.4.2", "4.4.2"]
-      - ["4.3.1", "4.3.1"]
-    
-    
-
-  extra_arguments:
-       label: "Optional Slurm Arguments"
-       help: "Arguments such as --exclusive or --job-name can be specified here."
-       widget: text_field
-       value: ""
-
-# All of the attributes that make up the Dashboard form (in respective order),
-# and made available to the submit configuration file and the template ERB
-# files
-#
-# @note You typically do not need to modify this unless you want to add a new
-#   configurable value
-# @note If an attribute listed below is hard-coded above in the `attributes`
-#   option, then it will not appear in the form page that the user sees in the
-#   Dashboard
-form:
-  - slurm_account
-  - slurm_partition
-  - slurm_qos
-  - version
-  - bc_num_hours
-  - bc_num_slots
-  - num_cores
-  - mem_req
-  #- job_name    # Per VRSC-13520
-  - extra_arguments
-  - extra_modules
-  - bc_email_on_started
+  additional_modules:
+    label: "Additional Modules"
+    help: >-
+      Enter module names separated by spaces to load them when the app starts.
+      Example: `gcc samtools/1.17`. See
+      [Clusters → Module Browser](https://ceres-ondemand.scinet.usda.gov/pun/sys/dashboard/module-browser)
+      for available modules.
